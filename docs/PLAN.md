@@ -13,11 +13,31 @@
 - `frontend/`: React + Vite + supabase-js + Recharts, deployed to Vercel (root `frontend`)
 
 ## Task list
-1. [ ] Repo skeleton, .gitignore, models/notebooks/docs copied
-2. [ ] supabase/schema.sql + seed.sql
-3. [ ] ai-service: model loading, PPE + person + NO_VEST, ArcFace enroll/recognize, pytest on real test images
-4. [ ] gateway: auth, CORS/PNA, detect proxy + violation logging with cooldown, enroll, attendance, report + chat via Ollama, demo data
-5. [ ] frontend: login, layout + status indicator, Live Monitor (webcam + upload), Workers & Attendance, Violations, AI Reports, About/Models
-6. [ ] docs: README, DEPLOYMENT, architecture (mermaid), talking points + demo script
-7. [ ] start-local.bat, requirements.txt with tested versions
+1. [x] Repo skeleton, .gitignore, models/notebooks/docs copied
+2. [x] supabase/schema.sql + seed.sql
+3. [x] ai-service: model loading, PPE + person + NO_VEST, ArcFace enroll/recognize, pytest on real test images
+4. [x] gateway: auth, CORS/PNA, detect proxy + violation logging with cooldown, enroll, attendance, report + chat via Ollama, demo data
+5. [x] frontend: login, layout + status indicator, Live Monitor (webcam + upload), Workers & Attendance, Violations, AI Reports, About/Models
+6. [x] docs: README, DEPLOYMENT, architecture (mermaid), talking points + demo script
+7. [x] start-local.bat, requirements.txt with tested versions
 8. [ ] End-to-end run, report verified vs not verified
+
+## Verification (2026-12-13)
+
+### Verified
+- ai-service: 11/11 pytest pass on GPU (RTX 3070, CUDA): health, rule logic (NO_HELMET / NO_VEST / tiny-person filter / attribution), detection on real test-split images, garbage input -> 400, enrol -> gallery -> recognise round trip, enrol with no face -> 422.
+- Detection through the gateway on real test images (ground truth from the label files):
+  - 000056.jpg (7 bare heads): 7 head, 7 NO_HELMET, 6 NO_VEST
+  - 000164.jpg (4 bare heads): 4 head, 4 NO_HELMET, 4 NO_VEST
+  - 000010.jpg (4 helmets, 4 vests labelled): 5 helmets, 5 vests found, 0 violations
+  - about 60 ms per frame round trip (YOLO ~23 ms + face ~30 ms), first call ~1.1 s warm-up
+- Face round trip: InsightFace sample photo, 3 augmented captures of one face -> that face matched (similarity 0.979), all other faces Unknown (best impostor 0.068). This only shows the pipeline works; it is NOT a threshold validation (same source photo).
+- gateway: 10/10 node tests (debounce/cooldown, stats, invented-number check, JWT required, CORS, private-network preflight, Supabase-missing message). Live server: no token -> 401, bad token -> 401, unknown origin -> 403, PNA preflight -> 204 + Access-Control-Allow-Private-Network: true.
+- Report agent code path against a stand-in Ollama server: JSON parsed, report saved shape correct, and a planted invented number (99) was flagged.
+- Frontend: `npm run build` succeeds; dev server renders the "Supabase is not configured" screen.
+
+### NOT verified yet
+- Anything touching Supabase: schema.sql has not been run (no Postgres here), login, RLS, storage upload/signed URLs, enrol/attendance/violation writes, demo-data functions, every signed-in page of the UI.
+- Real Ollama: Ollama is not installed on this machine (no binary, nothing on :11434), so no real llama3.2:3b call has been made.
+- Webcam in the browser, Vercel deployment, the https-to-localhost flow.
+- FACE_MATCH_THRESHOLD (0.45) on real people.
