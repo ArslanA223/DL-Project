@@ -1,0 +1,25 @@
+# dependencies / builds
+node_modules/
+dist/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# secrets: keep only the examples
+.env
+.env.*
+!.env.example
+
+# runtime data
+uploads/
+*.log
+# InsightFace downloads its buffalo_l models here; never commit them
+ai-service/.insightface/
+.insightface/
+
+# misc
+.DS_Store
+Thumbs.db
+.vercel
