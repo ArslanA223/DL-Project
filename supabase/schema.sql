@@ -42,9 +42,16 @@ create table if not exists public.violations (
   worker_id      uuid references public.workers(id) on delete set null,
   snapshot_path  text,                     -- object path in the violation-snapshots bucket
   source         text not null default 'webcam' check (source in ('webcam', 'upload', 'demo')),
+  box            jsonb,                    -- [x1, y1, x2, y2] in the analysed frame
+  frame_w        integer,
+  frame_h        integer,
   detected_at    timestamptz not null default now(),
   is_demo        boolean not null default false
 );
+-- for databases created by an earlier version of this file
+alter table public.violations add column if not exists box jsonb;
+alter table public.violations add column if not exists frame_w integer;
+alter table public.violations add column if not exists frame_h integer;
 create index if not exists violations_detected_at_idx on public.violations (detected_at desc);
 
 create table if not exists public.reports (
