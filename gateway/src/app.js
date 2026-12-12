@@ -261,6 +261,7 @@ export function createApp(deps) {
     needSupabase();
     const { error } = await supabase.from('workers').delete().eq('id', req.params.id);
     if (error) throw error;
+    attendanceSeen.clear();
     await syncGallery().catch(() => {});
     res.json({ ok: true });
   });
@@ -331,6 +332,7 @@ export function createApp(deps) {
     needSupabase();
     const { error } = await supabase.rpc('clear_demo_data');
     if (error) throw error;
+    attendanceSeen.clear();
     await refreshWorkers();
     res.json({ ok: true });
   });
