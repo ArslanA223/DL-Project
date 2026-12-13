@@ -20,7 +20,7 @@
 5. [x] frontend: login, layout + status indicator, Live Monitor (webcam + upload), Workers & Attendance, Violations, AI Reports, About/Models
 6. [x] docs: README, DEPLOYMENT, architecture (mermaid), talking points + demo script
 7. [x] start-local.bat, requirements.txt with tested versions
-8. [ ] End-to-end run, report verified vs not verified
+8. [x] End-to-end run, report verified vs not verified
 
 ## Verification (2026-12-13)
 
@@ -36,8 +36,15 @@
 - Report agent code path against a stand-in Ollama server: JSON parsed, report saved shape correct, and a planted invented number (99) was flagged.
 - Frontend: `npm run build` succeeds; dev server renders the "Supabase is not configured" screen.
 
+### Verified with the real Supabase project + Ollama (2026-12-13, signed in as the admin)
+- schema.sql: tables, private bucket, RLS. Signed-out publishable key: reads and inserts denied (42501). Needed explicit GRANTs: newer Supabase projects do not grant table access to the API roles automatically (fixed in schema.sql).
+- Header pills: Cloud DB, Gateway, AI service (GPU), LLM all green.
+- "Load demo data" button -> 8 violations today (5 no-helmet, 3 no-vest, 6 attributed), per-hour chart and table correct.
+- Upload-mode detection through the signed-in gateway: 000056.jpg -> 7 bare heads, debounce/dedupe logged 1 NO_HELMET + 1 NO_VEST with a snapshot in the private bucket; snapshot opens via signed URL with the box on the right head. 000010.jpg -> 5 helmets, 5 vests, nothing logged.
+- Real llama3.2:3b report (~20 s) saved to `reports`, every number found in the source data; chat answers correctly.
+- Found and fixed: the 3B model called violation counts "workers" and missed ties ("B had the most" when B and C were tied, then "B had 5"). The gateway now passes precomputed plain-sentence facts (totals, top workers with ties, busiest hours with ties); after the fix the answer was "Demo Worker B and Demo Worker C each had 2 violations today."
+
 ### NOT verified yet
-- Anything touching Supabase: schema.sql has not been run (no Postgres here), login, RLS, storage upload/signed URLs, enrol/attendance/violation writes, demo-data functions, every signed-in page of the UI.
-- Real Ollama: Ollama is not installed on this machine (no binary, nothing on :11434), so no real llama3.2:3b call has been made.
-- Webcam in the browser, Vercel deployment, the https-to-localhost flow.
+- Webcam: live monitoring, face enrolment from webcam captures, recognition + attendance check-in, violation attribution to a real enrolled face.
+- Vercel deployment and the https-to-localhost (private network access) flow in a real browser.
 - FACE_MATCH_THRESHOLD (0.45) on real people.
