@@ -93,6 +93,14 @@ create policy "authenticated can read reports"    on public.reports    for selec
 revoke all on public.worker_embeddings from anon, authenticated;
 revoke insert, update, delete on public.workers, public.attendance, public.violations, public.reports from anon, authenticated;
 
+-- Explicit grants. Newer Supabase projects no longer grant table access to the
+-- API roles automatically, so without these even the secret key gets
+-- "permission denied". RLS above still decides which rows a client sees.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.workers, public.attendance, public.violations, public.reports to authenticated;
+grant select, insert, update, delete on public.workers, public.worker_embeddings, public.attendance,
+  public.violations, public.reports to service_role;
+
 -- ---------------------------------------------------------------------------
 -- Storage: PRIVATE bucket for violation snapshots
 -- The gateway uploads with the secret key. Signed-in users may read objects
