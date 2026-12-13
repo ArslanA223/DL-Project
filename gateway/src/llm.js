@@ -9,6 +9,8 @@ const RULES = `Rules:
 - If something is not in the data, say it is not available.
 - NO_HELMET = a worker seen without a helmet. NO_VEST = a worker seen without a hi-vis vest.
 - "unattributed" violations are ones where no enrolled face was recognised.
+- The "facts" list is already correct: prefer quoting it over reading the tables.
+- Counts are violations, not people ("5 no-helmet violations", not "5 workers").
 - Be concise and practical, written for a site safety supervisor.`;
 
 async function ollamaChat(messages, { json = false, timeoutMs = 120000 } = {}) {

@@ -52,11 +52,28 @@ export function buildStats(date, { workers, attendance, violations }) {
   const byHour = [...perHour.values()].sort((a, b) => a.hour.localeCompare(b.hour));
   const peak = byHour.reduce((best, h) => (!best || h.total > best.total ? h : best), null);
 
+  const byWorker = [...perWorker.values()].sort((a, b) => b.total - a.total);
+  const top = byWorker.length ? byWorker[0].total : 0;
+
   return {
     date,
     timezone: timezone(),
+    // Plain-sentence facts computed here so a small LLM does not have to
+    // read them out of the tables (and mix up totals with per-worker counts).
+    facts: [
+      `${totals.violations} violations in total: ${totals.NO_HELMET} no-helmet and ${totals.NO_VEST} no-vest.`,
+      `${totals.attributed} violations were linked to a recognised worker, ${totals.unattributed} were not.`,
+      top
+        ? `Most violations by one worker: ${byWorker.filter((w) => w.total === top).map((w) => w.name).join(' and ')} with ${top} each.`
+        : 'No violation was linked to a recognised worker.',
+      `${byWorker.length} different recognised workers had violations.`,
+      peak
+        ? `Busiest hour${byHour.filter((h) => h.total === peak.total).length > 1 ? 's (tied)' : ''}: ${byHour.filter((h) => h.total === peak.total).map((h) => h.hour).join(' and ')} with ${peak.total} violations each.`
+        : 'No violations, so no busiest hour.',
+      `${present.length} of ${workers.length} enrolled workers checked in; absent: ${absent.map((w) => w.name).join(', ') || 'nobody'}.`,
+    ],
     totals,
-    by_worker: [...perWorker.values()].sort((a, b) => b.total - a.total),
+    by_worker: byWorker,
     by_hour: byHour,
     peak_hour: peak ? { hour: peak.hour, violations: peak.total } : null,
     attendance: {
