@@ -47,6 +47,9 @@
 - Webcam test in Brave by the user: enrolment from 5 webcam captures (self-similarity min 0.81), live recognition (similarity ~0.74 on the Live Monitor, 0.87 at check-in), one check-in for the day, 10 violations attributed to the enrolled worker, webcam snapshots stored. Live loop ran at ~15 fps (56 ms round trip, YOLO 23 ms, face 25 ms). Frames where the face was not recognised were logged as Unattributed, as designed.
 - Fixed: stale boxes stayed on the overlay after pressing Stop.
 
+- Vercel: deployed at https://dl-project-puce.vercel.app (root `frontend`, Vite). Sign-in page loads, SPA refresh on /violations returns 200, gateway answers the private-network preflight for that origin. On a phone the site works with Cloud DB green and Gateway/AI/LLM red, as designed: `localhost` on the phone is the phone, not the laptop.
+
 ### NOT verified yet
-- Vercel deployment and the https-to-localhost (private network access) flow in a real browser.
+- The Vercel site opened on the laptop itself talking to the local gateway (signed-in check of the status pills).
+- Reaching the laptop AI from another device (phone): would need a tunnel (e.g. Cloudflare Tunnel) and a public https gateway URL; not built.
 - FACE_MATCH_THRESHOLD (0.45) on real people: only one enrolled person so far, so no impostor test (no false-accept measurement).
