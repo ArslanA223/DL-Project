@@ -44,7 +44,9 @@
 - Real llama3.2:3b report (~20 s) saved to `reports`, every number found in the source data; chat answers correctly.
 - Found and fixed: the 3B model called violation counts "workers" and missed ties ("B had the most" when B and C were tied, then "B had 5"). The gateway now passes precomputed plain-sentence facts (totals, top workers with ties, busiest hours with ties); after the fix the answer was "Demo Worker B and Demo Worker C each had 2 violations today."
 
+- Webcam test in Brave by the user: enrolment from 5 webcam captures (self-similarity min 0.81), live recognition (similarity ~0.74 on the Live Monitor, 0.87 at check-in), one check-in for the day, 10 violations attributed to the enrolled worker, webcam snapshots stored. Live loop ran at ~15 fps (56 ms round trip, YOLO 23 ms, face 25 ms). Frames where the face was not recognised were logged as Unattributed, as designed.
+- Fixed: stale boxes stayed on the overlay after pressing Stop.
+
 ### NOT verified yet
-- Webcam: live monitoring, face enrolment from webcam captures, recognition + attendance check-in, violation attribution to a real enrolled face.
 - Vercel deployment and the https-to-localhost (private network access) flow in a real browser.
-- FACE_MATCH_THRESHOLD (0.45) on real people.
+- FACE_MATCH_THRESHOLD (0.45) on real people: only one enrolled person so far, so no impostor test (no false-accept measurement).

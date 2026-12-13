@@ -92,6 +92,7 @@ export default function LiveMonitor() {
   function stopRun() {
     runningRef.current = false;
     setRunning(false);
+    drawResult(overlayRef.current, null); // don't leave stale boxes over a stopped camera
     if (mode === 'webcam') cam.stop();
     else fileVideoRef.current?.pause();
   }
