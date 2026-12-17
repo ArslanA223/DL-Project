@@ -29,18 +29,28 @@ supabase/     schema.sql (tables, RLS, private bucket, demo functions) + seed.sq
 models/       best.pt, yolov8s.pt
 notebooks/    training notebook + real run results (unchanged)
 docs/         DEPLOYMENT, ARCHITECTURE (mermaid), PRESENTATION (talking points + demo script), PLAN
+setup.bat     one-time setup (fresh clone or ZIP)
 start-local.bat
 requirements.txt
 ```
 
-## Quick start
+## Quick start (Windows 10/11, from a clone or the GitHub ZIP)
 
-See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the full step-by-step. Short version:
+1. Download the ZIP from GitHub (Code > Download ZIP) and extract it anywhere.
+2. Double-click **`setup.bat`**. It:
+   - installs Python 3.10, Node.js LTS and Ollama with winget if they are missing (it asks first);
+   - creates `ai-service\venv` with CUDA PyTorch when an NVIDIA GPU is present, CPU PyTorch otherwise;
+   - installs the gateway and frontend npm packages;
+   - creates the three `.env` files and asks for the Supabase **publishable** and **secret** keys
+     (Supabase > Project Settings > API Keys). Keys stay in the gitignored `.env` files;
+   - pulls `llama3.2:3b` and downloads the InsightFace `buffalo_l` face model.
 
-1. Supabase: run `supabase/schema.sql` in the SQL Editor, create the admin user.
-2. Copy `gateway/.env.example`, `frontend/.env.example`, `ai-service/.env.example` to `.env` and fill them in.
-3. `py -3.10 -m venv ai-service\venv`, install `requirements.txt`, `ollama pull llama3.2:3b`.
-4. `start-local.bat`, open <http://localhost:5173>.
+   The first run downloads several GB (PyTorch, the LLM, the face model). Running it again skips finished steps.
+3. Double-click **`start-local.bat`** and open <http://localhost:5173>. Sign in with the Supabase admin user.
+
+A brand-new Supabase project also needs `supabase/schema.sql` run once in its SQL Editor and an admin user;
+see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for that and for Vercel.
+The scripts are for Windows; on macOS/Linux follow the manual steps in DEPLOYMENT.md.
 
 ## Configuration (all optional, in `ai-service/.env` / `gateway/.env`)
 

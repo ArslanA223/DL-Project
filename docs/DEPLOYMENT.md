@@ -35,6 +35,10 @@ There are three `.env` files. Only the `.env.example` versions are in git; the r
 
 ## 2. Fill in the .env files
 
+> **Shortcut (Windows):** double-click `setup.bat` in the repo root. It does steps 2 and 3 for you
+> (creates the `.env` files, asks for the two keys, installs everything, pulls the LLM and the face model).
+> The manual steps below are for other systems or for troubleshooting.
+
 In PowerShell, from the `DL Project` folder:
 
 ```powershell
