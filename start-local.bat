@@ -5,7 +5,7 @@ setlocal
 set "ROOT=%~dp0"
 
 if not exist "%ROOT%ai-service\venv\Scripts\python.exe" (
-  echo [!] ai-service\venv not found. See docs\DEPLOYMENT.md step 3 to create it.
+  echo [!] Not set up yet: double-click setup.bat first.
   pause
   exit /b 1
 )
@@ -17,8 +17,11 @@ if not exist "%ROOT%frontend\node_modules" (
   echo Installing frontend packages...
   pushd "%ROOT%frontend" && call npm install && popd
 )
-if not exist "%ROOT%gateway\.env" echo [!] gateway\.env is missing: copy gateway\.env.example and fill it in.
-if not exist "%ROOT%frontend\.env" echo [!] frontend\.env is missing: copy frontend\.env.example and fill it in.
+if not exist "%ROOT%gateway\.env" echo [!] gateway\.env is missing: run setup.bat.
+if not exist "%ROOT%frontend\.env" echo [!] frontend\.env is missing: run setup.bat.
+
+REM Start Ollama in the background if it is not already running
+powershell -NoProfile -Command "try { Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 2 | Out-Null } catch { $o = (Get-Command ollama -ErrorAction SilentlyContinue).Source; if (-not $o) { $o = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe' }; if (Test-Path $o) { Start-Process $o serve -WindowStyle Hidden } else { Write-Host '[!] Ollama not installed: reports and chat will be offline.' } }"
 
 start "SafeSite AI service :8000" cmd /k "cd /d "%ROOT%ai-service" && venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000"
 start "SafeSite gateway :3001" cmd /k "cd /d "%ROOT%gateway" && npm start"
